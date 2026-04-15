@@ -1,0 +1,60 @@
+<div class="max-w-2xl mx-auto px-4 py-6">
+  <div class="flex items-center justify-between mb-6">
+    <h1 class="text-2xl font-bold text-gray-900">Calendar</h1>
+    <div class="flex gap-2">
+      <%= link_to "←", calendar_browser_path(date: (@month_start - 1.month).to_s), class: "px-3 py-1 border border-gray-300 rounded-md text-sm hover:bg-gray-50" %>
+      <span class="px-3 py-1 text-sm font-medium"><%= @current_date.strftime("%B %Y") %></span>
+      <%= link_to "→", calendar_browser_path(date: (@month_start + 1.month).to_s), class: "px-3 py-1 border border-gray-300 rounded-md text-sm hover:bg-gray-50" %>
+    </div>
+  </div>
+
+  <%# Month grid %>
+  <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+    <div class="grid grid-cols-7 text-center text-xs text-gray-500 font-medium border-b border-gray-200">
+      <% %w[Mon Tue Wed Thu Fri Sat Sun].each do |day| %>
+        <div class="py-2"><%= day %></div>
+      <% end %>
+    </div>
+
+    <div class="grid grid-cols-7">
+      <% grid_start = @month_start.beginning_of_week(:monday) %>
+      <% (0..41).each do |offset| %>
+        <% date = grid_start + offset.days %>
+        <% break if date > @month_end.end_of_week(:monday) %>
+        <% in_month = date.month == @current_date.month %>
+        <% is_today = date == Date.current %>
+        <% is_selected = date == @selected_date %>
+        <% day_events = @events[date] || [] %>
+
+        <%= link_to calendar_browser_path(date: @current_date.to_s, selected: (is_selected ? nil : date.to_s)),
+          class: "p-2 min-h-[60px] border-b border-r border-gray-100 #{in_month ? '' : 'bg-gray-50'} #{is_selected ? 'bg-indigo-50' : ''} hover:bg-gray-50" do %>
+          <div class="text-xs <%= is_today ? 'font-bold text-indigo-600' : (in_month ? 'text-gray-700' : 'text-gray-400') %>">
+            <%= date.day %>
+          </div>
+          <div class="flex gap-0.5 mt-1 flex-wrap">
+            <% day_events.first(4).each do |evt| %>
+              <div class="w-1.5 h-1.5 rounded-full" style="background-color: <%= evt[:course].color %>"></div>
+            <% end %>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+
+  <%# Selected day detail %>
+  <% if @selected_date && @selected_events.any? %>
+    <div class="mt-4 bg-white rounded-lg border border-gray-200 p-4">
+      <h3 class="text-sm font-semibold text-gray-700 mb-3"><%= @selected_date.strftime("%A, %B %d") %></h3>
+      <div class="space-y-2">
+        <% @selected_events.each do |evt| %>
+          <div class="flex items-center gap-2">
+            <div class="w-2 h-2 rounded-full" style="background-color: <%= evt[:course].color %>"></div>
+            <span class="text-xs text-gray-500"><%= evt[:type].capitalize %></span>
+            <span class="text-sm text-gray-900"><%= evt[:title] %></span>
+            <span class="text-xs text-gray-400"><%= evt[:course].code %></span>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+</div>

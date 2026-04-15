@@ -1,0 +1,58 @@
+<%# Add topic form %>
+<%= form_with model: [course, Topic.new], class: "flex gap-2 mb-4 flex-wrap" do |f| %>
+  <%= f.text_field :chapter, placeholder: "Ch.", class: "w-16 px-2 py-1.5 text-sm border border-gray-300 rounded-md" %>
+  <%= f.text_field :title, placeholder: "Topic title", class: "flex-1 px-2 py-1.5 text-sm border border-gray-300 rounded-md" %>
+  <%= f.date_field :assigned_date, class: "px-2 py-1.5 text-sm border border-gray-300 rounded-md" %>
+  <%= f.submit "Add", class: "px-3 py-1.5 text-sm bg-indigo-600 text-white rounded-md hover:bg-indigo-700 cursor-pointer" %>
+<% end %>
+
+<% if topics.empty? %>
+  <p class="text-center text-gray-500 py-4">No topics yet.</p>
+<% end %>
+
+<div class="space-y-2">
+  <% topics.each do |topic| %>
+    <div data-controller="inline-edit">
+      <div class="flex items-center gap-3 p-3 bg-white rounded-lg border border-gray-200">
+        <%= button_to course_topic_path(course, topic), params: { topic: { status: next_topic_status(topic) } }, method: :patch, class: "shrink-0" do %>
+          <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium <%= topic_status_class(topic) %>">
+            <%= topic.status.humanize %>
+          </span>
+        <% end %>
+        <div class="flex-1 min-w-0">
+          <span class="text-xs text-gray-400">Ch. <%= topic.chapter %></span>
+          <span class="text-sm text-gray-900 ml-1"><%= topic.title %></span>
+        </div>
+        <% if topic.assigned_date.present? %>
+          <span class="text-xs text-gray-400"><%= topic.assigned_date.strftime("%b %d") %></span>
+        <% end %>
+        <button data-action="inline-edit#toggle" class="text-xs text-gray-400 hover:text-gray-600 px-1">Edit</button>
+      </div>
+
+      <div data-inline-edit-target="form" class="hidden bg-gray-50 border border-t-0 border-gray-200 rounded-b-lg p-3">
+        <%= form_with model: [course, topic], class: "flex gap-2 flex-wrap items-end" do |f| %>
+          <div>
+            <label class="block text-xs text-gray-500">Chapter</label>
+            <%= f.text_field :chapter, class: "w-16 px-2 py-1.5 text-sm border border-gray-300 rounded-md" %>
+          </div>
+          <div class="flex-1">
+            <label class="block text-xs text-gray-500">Title</label>
+            <%= f.text_field :title, class: "w-full px-2 py-1.5 text-sm border border-gray-300 rounded-md" %>
+          </div>
+          <div>
+            <label class="block text-xs text-gray-500">Date</label>
+            <%= f.date_field :assigned_date, value: topic.assigned_date&.strftime("%Y-%m-%d"), class: "px-2 py-1.5 text-sm border border-gray-300 rounded-md" %>
+          </div>
+          <div>
+            <label class="block text-xs text-gray-500">Status</label>
+            <%= f.select :status, Topic.statuses.keys.map { |s| [s.humanize, s] }, {}, class: "px-2 py-1.5 text-sm border border-gray-300 rounded-md" %>
+          </div>
+          <%= f.submit "Save", class: "px-3 py-1.5 text-sm bg-indigo-600 text-white rounded-md hover:bg-indigo-700 cursor-pointer" %>
+        <% end %>
+        <%= button_to course_topic_path(course, topic), method: :delete, data: { turbo_confirm: "Delete this topic?" }, class: "mt-2 text-xs text-red-500 hover:text-red-700" do %>
+          Delete topic
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+</div>

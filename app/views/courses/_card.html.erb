@@ -1,0 +1,21 @@
+<%= link_to course_path(course), class: "block bg-white rounded-lg shadow-sm border border-gray-200 hover:shadow-md transition-shadow overflow-hidden" do %>
+  <div class="flex">
+    <div class="w-1.5 shrink-0" style="background-color: <%= course.color %>"></div>
+    <div class="p-4 flex-1 min-w-0">
+      <div class="flex items-center gap-2 mb-1">
+        <span class="text-xs font-mono text-gray-500"><%= course.code %></span>
+        <% if course.archived? %>
+          <span class="text-xs bg-gray-100 text-gray-600 px-1.5 py-0.5 rounded">Archived</span>
+        <% end %>
+      </div>
+      <h3 class="font-semibold text-gray-900 truncate"><%= course.title %></h3>
+      <% if course.instructor.present? %>
+        <p class="text-sm text-gray-500 mt-1"><%= course.instructor %></p>
+      <% end %>
+      <div class="flex gap-4 mt-3 text-xs text-gray-500">
+        <span><%= course.topics.where(status: :done).count %>/<%= course.topics.count %> topics</span>
+        <span><%= course.assignments.where(status: :done).count %>/<%= course.assignments.count %> assignments</span>
+      </div>
+    </div>
+  </div>
+<% end %>

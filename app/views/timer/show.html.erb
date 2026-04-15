@@ -1,0 +1,111 @@
+<div class="max-w-2xl mx-auto px-4 py-6">
+  <h1 class="text-2xl font-bold text-gray-900 mb-6">Study Timer</h1>
+
+  <%# Timer display %>
+  <div class="bg-white rounded-lg border border-gray-200 p-6 mb-6 text-center" data-controller="timer">
+    <div class="text-5xl font-mono text-gray-900 mb-4" data-timer-target="display">00:00:00</div>
+
+    <div data-timer-target="idle">
+      <div class="mb-4">
+        <select data-timer-target="courseSelect" class="px-3 py-2 border border-gray-300 rounded-md text-sm">
+          <option value="">General (no course)</option>
+          <% @courses.each do |course| %>
+            <option value="<%= course.id %>" data-color="<%= course.color %>"><%= course.code %> — <%= course.title %></option>
+          <% end %>
+        </select>
+      </div>
+      <button data-action="timer#start" class="px-6 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 text-sm font-medium">Start Studying</button>
+    </div>
+
+    <div data-timer-target="running" class="hidden">
+      <div class="mb-4">
+        <textarea data-timer-target="notes" placeholder="Notes..." rows="2" class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"></textarea>
+      </div>
+      <%= form_with url: timer_sessions_path, method: :post, data: { timer_target: "form" } do |f| %>
+        <input type="hidden" name="study_session[started_at]" data-timer-target="startedAt">
+        <input type="hidden" name="study_session[ended_at]" data-timer-target="endedAt">
+        <input type="hidden" name="study_session[duration_minutes]" data-timer-target="durationField">
+        <input type="hidden" name="study_session[course_id]" data-timer-target="courseIdField">
+        <input type="hidden" name="study_session[notes]" data-timer-target="notesField">
+        <button type="submit" data-action="timer#stop" class="px-6 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 text-sm font-medium">Stop & Save</button>
+      <% end %>
+    </div>
+  </div>
+
+  <%# Manual entry %>
+  <details class="mb-6">
+    <summary class="text-sm font-medium text-gray-700 cursor-pointer">Manual Entry</summary>
+    <div class="mt-3 bg-white rounded-lg border border-gray-200 p-4">
+      <%= form_with url: timer_sessions_path, method: :post, class: "space-y-3" do |f| %>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-gray-500 mb-1">Date</label>
+            <input type="date" name="study_session[started_at]" value="<%= Date.current %>" required class="w-full px-2 py-1.5 text-sm border border-gray-300 rounded-md">
+          </div>
+          <div>
+            <label class="block text-xs text-gray-500 mb-1">Duration (minutes)</label>
+            <input type="number" name="study_session[duration_minutes]" min="1" max="1440" required class="w-full px-2 py-1.5 text-sm border border-gray-300 rounded-md">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs text-gray-500 mb-1">Course</label>
+          <select name="study_session[course_id]" class="w-full px-2 py-1.5 text-sm border border-gray-300 rounded-md">
+            <option value="">General (no course)</option>
+            <% @courses.each do |c| %>
+              <option value="<%= c.id %>"><%= c.code %> — <%= c.title %></option>
+            <% end %>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs text-gray-500 mb-1">Notes</label>
+          <textarea name="study_session[notes]" rows="2" class="w-full px-2 py-1.5 text-sm border border-gray-300 rounded-md"></textarea>
+        </div>
+        <button type="submit" class="px-4 py-1.5 text-sm bg-indigo-600 text-white rounded-md hover:bg-indigo-700">Log Session</button>
+      <% end %>
+    </div>
+  </details>
+
+  <%# Recent sessions %>
+  <h2 class="text-lg font-semibold text-gray-900 mb-3">Recent Sessions</h2>
+  <% if @recent_sessions.empty? %>
+    <p class="text-gray-500 text-sm">No sessions yet.</p>
+  <% end %>
+  <div class="space-y-2">
+    <% @recent_sessions.each do |s| %>
+      <div data-controller="inline-edit">
+        <div class="flex items-center gap-3 p-3 bg-white rounded-lg border border-gray-200">
+          <% if s.course %>
+            <div class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: <%= s.course.color %>"></div>
+            <span class="text-sm text-gray-900 flex-1 truncate"><%= s.course.title %></span>
+          <% else %>
+            <div class="w-2.5 h-2.5 rounded-full shrink-0 bg-gray-300"></div>
+            <span class="text-sm text-gray-500 flex-1">General</span>
+          <% end %>
+          <% if s.notes.present? %>
+            <span class="text-xs text-gray-400 truncate max-w-[150px]"><%= s.notes %></span>
+          <% end %>
+          <span class="text-sm font-medium text-gray-700 shrink-0"><%= s.duration_minutes %>min</span>
+          <span class="text-xs text-gray-400 shrink-0"><%= time_ago_in_words(s.started_at) %> ago</span>
+          <button data-action="inline-edit#toggle" class="text-xs text-gray-400 hover:text-gray-600 px-1">Edit</button>
+          <%= button_to destroy_timer_session_path(s), method: :delete, data: { turbo_confirm: "Delete #{s.course&.title || 'General'} — #{s.started_at.strftime('%b %d')}?" }, class: "text-xs text-red-500 hover:text-red-700" do %>
+            ✕
+          <% end %>
+        </div>
+
+        <div data-inline-edit-target="form" class="hidden bg-gray-50 border border-t-0 border-gray-200 rounded-b-lg p-3">
+          <%= form_with url: update_timer_session_path(s), method: :patch, class: "flex gap-2 flex-wrap items-end" do |f| %>
+            <div>
+              <label class="block text-xs text-gray-500">Duration (min)</label>
+              <input type="number" name="study_session[duration_minutes]" value="<%= s.duration_minutes %>" min="1" max="1440" class="w-24 px-2 py-1.5 text-sm border border-gray-300 rounded-md">
+            </div>
+            <div class="flex-1">
+              <label class="block text-xs text-gray-500">Notes</label>
+              <input type="text" name="study_session[notes]" value="<%= s.notes %>" class="w-full px-2 py-1.5 text-sm border border-gray-300 rounded-md">
+            </div>
+            <%= f.submit "Save", class: "px-3 py-1.5 text-sm bg-indigo-600 text-white rounded-md hover:bg-indigo-700 cursor-pointer" %>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>

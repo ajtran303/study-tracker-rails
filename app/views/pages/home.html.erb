@@ -1,0 +1,90 @@
+<div class="max-w-2xl mx-auto px-4 py-6">
+  <h1 class="text-2xl font-bold text-gray-900 mb-6">Dashboard</h1>
+
+  <%# Stats %>
+  <div class="grid grid-cols-3 gap-3 mb-6">
+    <div class="bg-white rounded-lg border border-gray-200 p-4 text-center">
+      <p class="text-2xl font-bold text-gray-900"><%= @today_minutes %></p>
+      <p class="text-xs text-gray-500">Today (min)</p>
+    </div>
+    <div class="bg-white rounded-lg border border-gray-200 p-4 text-center">
+      <p class="text-2xl font-bold text-gray-900"><%= @week_average %></p>
+      <p class="text-xs text-gray-500">7-day avg (min/day)</p>
+    </div>
+    <div class="bg-white rounded-lg border border-gray-200 p-4 text-center">
+      <p class="text-2xl font-bold text-gray-900"><%= @streak %></p>
+      <p class="text-xs text-gray-500">Day streak</p>
+    </div>
+  </div>
+
+  <%# SRS Banner %>
+  <% if @srs_due_count > 0 %>
+    <div class="bg-indigo-50 border border-indigo-200 rounded-lg p-4 mb-6 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <span class="text-2xl">🧠</span>
+        <span class="text-sm font-medium text-indigo-700"><%= @srs_due_count %> flashcard<%= @srs_due_count == 1 ? '' : 's' %> due for review</span>
+      </div>
+      <%= link_to "Review", flashcards_browser_path(tab: "review"), class: "px-4 py-1.5 text-sm bg-indigo-600 text-white rounded-md hover:bg-indigo-700" %>
+    </div>
+  <% end %>
+
+  <%# Due This Week %>
+  <div class="bg-white rounded-lg border border-gray-200 p-4 mb-6">
+    <div class="flex items-center justify-between mb-3">
+      <h2 class="text-sm font-semibold text-gray-700">Due This Week</h2>
+      <%= link_to "View All", deadlines_browser_path, class: "text-xs text-indigo-600 hover:text-indigo-500" %>
+    </div>
+
+    <% if @deadlines.empty? %>
+      <p class="text-sm text-gray-500">No upcoming deadlines. Nice!</p>
+    <% else %>
+      <div class="space-y-2">
+        <% @deadlines.first(7).each do |d| %>
+          <div class="flex items-center gap-2">
+            <div class="w-2 h-2 rounded-full shrink-0" style="background-color: <%= d[:course].color %>"></div>
+            <span class="text-xs font-medium px-1.5 py-0.5 rounded bg-gray-100 text-gray-600"><%= d[:type_label] %></span>
+            <span class="flex-1 text-sm text-gray-900 truncate"><%= d[:title] %></span>
+            <span class="text-xs <%= days_left_class(d[:due_date]) %>"><%= format_due_date(d[:due_date]) %></span>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+
+  <%# Study Queue %>
+  <div class="bg-white rounded-lg border border-gray-200 p-4">
+    <h2 class="text-sm font-semibold text-gray-700 mb-3">Study Queue</h2>
+
+    <% if @in_progress_topics.any? %>
+      <h3 class="text-xs text-gray-400 uppercase tracking-wide mb-2">In Progress</h3>
+      <div class="space-y-2 mb-4">
+        <% @in_progress_topics.each do |topic| %>
+          <%= link_to course_path(topic.course, tab: "topics"), class: "flex items-center gap-2 hover:bg-gray-50 rounded p-1 -mx-1" do %>
+            <div class="w-2 h-2 rounded-full shrink-0" style="background-color: <%= topic.course.color %>"></div>
+            <span class="text-xs text-gray-400"><%= topic.course.code %></span>
+            <span class="text-xs text-gray-400">Ch. <%= topic.chapter %></span>
+            <span class="text-sm text-gray-900 truncate"><%= topic.title %></span>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+
+    <% if @next_topics.any? %>
+      <h3 class="text-xs text-gray-400 uppercase tracking-wide mb-2">Up Next</h3>
+      <div class="space-y-2">
+        <% @next_topics.each do |topic| %>
+          <%= link_to course_path(topic.course, tab: "topics"), class: "flex items-center gap-2 hover:bg-gray-50 rounded p-1 -mx-1" do %>
+            <div class="w-2 h-2 rounded-full shrink-0" style="background-color: <%= topic.course.color %>"></div>
+            <span class="text-xs text-gray-400"><%= topic.course.code %></span>
+            <span class="text-xs text-gray-400">Ch. <%= topic.chapter %></span>
+            <span class="text-sm text-gray-900 truncate"><%= topic.title %></span>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+
+    <% if @in_progress_topics.empty? && @next_topics.empty? %>
+      <p class="text-sm text-gray-500">No topics in progress. Create a course to get started.</p>
+    <% end %>
+  </div>
+</div>

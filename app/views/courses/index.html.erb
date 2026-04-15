@@ -1,0 +1,31 @@
+<div class="max-w-2xl mx-auto px-4 py-6">
+  <div class="flex items-center justify-between mb-6">
+    <h1 class="text-2xl font-bold text-gray-900">Courses</h1>
+    <%= link_to "New Course", new_course_path, class: "inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700" %>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <% @active_courses.each do |course| %>
+      <%= render "courses/card", course: course %>
+    <% end %>
+  </div>
+
+  <% if @active_courses.empty? %>
+    <p class="text-center text-gray-500 py-8">No active courses. Create one to get started.</p>
+  <% end %>
+
+  <div class="mt-6">
+    <% if @show_archived %>
+      <%= link_to "Hide Archived", courses_path, class: "text-sm text-gray-500 hover:text-gray-700" %>
+      <% if @archived_courses.any? %>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+          <% @archived_courses.each do |course| %>
+            <%= render "courses/card", course: course %>
+          <% end %>
+        </div>
+      <% end %>
+    <% else %>
+      <%= link_to "Show Archived", courses_path(archived: "true"), class: "text-sm text-gray-500 hover:text-gray-700" %>
+    <% end %>
+  </div>
+</div>

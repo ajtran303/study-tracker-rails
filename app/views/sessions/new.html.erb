@@ -1,0 +1,45 @@
+<div data-controller="auth-toggle">
+  <h2 class="text-2xl font-bold text-center mb-6" data-auth-toggle-target="title">Sign In</h2>
+
+  <%# Sign In Form %>
+  <div data-auth-toggle-target="signIn">
+    <%= form_with url: login_path, class: "space-y-4" do |f| %>
+      <div>
+        <%= f.label :email, class: "block text-sm font-medium text-gray-700" %>
+        <%= f.email_field :email, required: true, autofocus: true, class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm px-3 py-2 border" %>
+      </div>
+      <div>
+        <%= f.label :password, class: "block text-sm font-medium text-gray-700" %>
+        <%= f.password_field :password, required: true, minlength: 8, class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm px-3 py-2 border" %>
+      </div>
+      <%= f.submit "Sign In", class: "w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 cursor-pointer" %>
+    <% end %>
+    <p class="mt-4 text-center text-sm text-gray-600">
+      Don't have an account?
+      <button data-action="auth-toggle#toggle" class="text-indigo-600 hover:text-indigo-500 font-medium">Create Account</button>
+    </p>
+  </div>
+
+  <%# Register Form %>
+  <div data-auth-toggle-target="register" class="hidden">
+    <%= form_with url: register_path, scope: :user, class: "space-y-4" do |f| %>
+      <div>
+        <%= f.label :name, class: "block text-sm font-medium text-gray-700" %>
+        <%= f.text_field :name, required: true, class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm px-3 py-2 border" %>
+      </div>
+      <div>
+        <%= f.label :email, class: "block text-sm font-medium text-gray-700" %>
+        <%= f.email_field :email, required: true, class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm px-3 py-2 border" %>
+      </div>
+      <div>
+        <%= f.label :password, "Password (min 8 characters)", class: "block text-sm font-medium text-gray-700" %>
+        <%= f.password_field :password, required: true, minlength: 8, class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm px-3 py-2 border" %>
+      </div>
+      <%= f.submit "Create Account", class: "w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 cursor-pointer" %>
+    <% end %>
+    <p class="mt-4 text-center text-sm text-gray-600">
+      Already have an account?
+      <button data-action="auth-toggle#toggle" class="text-indigo-600 hover:text-indigo-500 font-medium">Sign In</button>
+    </p>
+  </div>
+</div>
